@@ -98,6 +98,12 @@
             <scope>runtime</scope>
         </dependency>
 
+        <!-- Security (consumed by the IAM bounded context) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+
         <!-- Developer tooling -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

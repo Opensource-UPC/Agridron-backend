@@ -50,7 +50,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * seeded crop catalog is left untouched.</p>
  */
 @SpringBootTest
-@AutoConfigureMockMvc
+@AutoConfigureMockMvc(addFilters = false)
 @RecordApplicationEvents
 class FieldIntegrationEventsE2ETest extends AbstractPostgisIntegrationTest {
 

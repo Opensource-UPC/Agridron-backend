@@ -32,7 +32,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * stays untouched and tests do not depend on execution order.</p>
  */
 @SpringBootTest
-@AutoConfigureMockMvc
+@AutoConfigureMockMvc(addFilters = false)
 @Transactional
 class FieldManagementE2ETest extends AbstractPostgisIntegrationTest {
 
