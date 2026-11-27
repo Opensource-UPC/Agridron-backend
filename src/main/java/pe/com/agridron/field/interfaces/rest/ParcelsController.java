@@ -172,13 +172,13 @@ public class ParcelsController {
     @PutMapping("/{parcelId}")
     @Operation(
             summary = "Update a parcel",
-            description = "Replaces the name and crop information of a parcel.")
+            description = "Replaces the name, crop information and optionally the boundary polygon of a parcel.")
     @ApiResponses(value = {
             @ApiResponse(
                     responseCode = "200",
                     description = "Parcel updated",
                     content = @Content(schema = @Schema(implementation = ParcelResource.class))),
-            @ApiResponse(responseCode = "400", description = "Invalid input data"),
+            @ApiResponse(responseCode = "400", description = "Invalid input data or geometry"),
             @ApiResponse(responseCode = "404", description = "Parcel or crop not found"),
             @ApiResponse(responseCode = "409", description = "Conflict - duplicated parcel name")
     })

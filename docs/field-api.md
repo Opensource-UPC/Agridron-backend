@@ -264,16 +264,24 @@ Devuelve la parcela o `404 PARCEL_NOT_FOUND`.
 
 ### `PUT /api/v1/parcels/{parcelId}`
 
-Actualiza `name`, `cropId`, `phenologicalStage` e `image`; la geometría se cambia por su
-endpoint dedicado.
+Actualiza `name`, `cropId`, `phenologicalStage`, `image` y opcionalmente `geometry` (el polígono
+GeoJSON). Si se incluye `geometry`, el dominio valida el polígono, recalcula `areaHectares` y emite
+`field.parcel.geometry-updated`. También se puede cambiar la geometría por su endpoint dedicado.
 
 ```json
-{ "name": "Lote 2", "cropId": 2, "phenologicalStage": "FLOWERING", "image": "https://example.com/parcel.jpg" }
+{
+  "name": "Lote 2",
+  "cropId": 2,
+  "phenologicalStage": "FLOWERING",
+  "image": "https://example.com/parcel.jpg",
+  "geometry": { "type": "Polygon", "coordinates": [[[-77.042, -12.046], [-77.041, -12.046], [-77.041, -12.045], [-77.042, -12.045], [-77.042, -12.046]]] }
+}
 ```
 
-Responde `200`, `400`, `404` (parcela o cultivo) o `409`. Si cambia el nombre, publica
-`field.parcel.details-updated`; si cambia el cultivo o la etapa fenológica, publica
-`field.parcel.crop-information-registered`. Una misma petición puede emitir ambos eventos.
+Responde `200`, `400` (validación o geometría inválida), `404` (parcela o cultivo) o `409`. Si cambia
+el nombre, publica `field.parcel.details-updated`; si cambia el cultivo o la etapa fenológica, publica
+`field.parcel.crop-information-registered`; si se envía `geometry`, publica `field.parcel.geometry-updated`.
+Una misma petición puede emitir los tres eventos.
 
 ### `PUT /api/v1/parcels/{parcelId}/geometry`
 

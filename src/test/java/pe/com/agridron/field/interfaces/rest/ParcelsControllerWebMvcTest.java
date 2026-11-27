@@ -253,6 +253,28 @@ class ParcelsControllerWebMvcTest {
     }
 
     @Test
+    void updatesParcelWithGeometry() throws Exception {
+        when(parcelCommandService.handle(any(UpdateParcelCommand.class)))
+                .thenReturn(Result.success(parcel(5L, ParcelStatus.ACTIVE)));
+
+        mockMvc.perform(put("/api/v1/parcels/5")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name":"Lote 2","cropId":2,"phenologicalStage":"FLOWERING","geometry":%s}
+                                """.formatted(SQUARE))
+                        .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(5));
+
+        var captor = ArgumentCaptor.forClass(UpdateParcelCommand.class);
+        verify(parcelCommandService).handle(captor.capture());
+        assertThat(captor.getValue().parcelId()).isEqualTo(5L);
+        assertThat(captor.getValue().name()).isEqualTo("Lote 2");
+        assertThat(captor.getValue().geometry()).isNotNull();
+        assertThat(captor.getValue().geometry().areaHectares()).isPositive();
+    }
+
+    @Test
     void redefinesParcelGeometry() throws Exception {
         when(parcelCommandService.handle(any(RedefineParcelGeometryCommand.class)))
                 .thenReturn(Result.success(parcel(5L, ParcelStatus.ACTIVE)));

@@ -19,11 +19,15 @@ public final class UpdateParcelCommandFromResourceAssembler {
      * @return the update command
      */
     public static UpdateParcelCommand toCommandFromResource(Long parcelId, UpdateParcelResource resource) {
+        var geometry = resource.geometry() != null
+                ? FieldGeometryFromPolygonResourceAssembler.toFieldGeometryFromResource(resource.geometry())
+                : null;
         return new UpdateParcelCommand(
                 parcelId,
                 resource.name(),
                 resource.cropId(),
                 resource.phenologicalStage(),
-                resource.image());
+                resource.image(),
+                geometry);
     }
 }

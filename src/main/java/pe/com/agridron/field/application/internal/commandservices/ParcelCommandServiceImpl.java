@@ -81,6 +81,10 @@ public class ParcelCommandServiceImpl implements ParcelCommandService {
                 command.phenologicalStage(),
                 command.image());
 
+        if (command.geometry() != null) {
+            parcel.redefineGeometry(command.geometry());
+        }
+
         if (parcelRepository.existsByFarmIdAndNameAndIdNot(
                 parcel.getFarmId(), parcel.getName(), parcel.getId())) {
             return Result.failure(ApplicationError.conflict(

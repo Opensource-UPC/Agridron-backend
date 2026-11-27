@@ -148,6 +148,26 @@ class ParcelCommandServiceImplTest {
     }
 
     @Test
+    void updatesInformationCropAndGeometry() {
+        when(parcelRepository.findById(5L)).thenReturn(Optional.of(parcel(5L, ParcelStatus.ACTIVE)));
+        when(cropRepository.existsById(2L)).thenReturn(true);
+        when(parcelRepository.existsByFarmIdAndNameAndIdNot(1L, "Lote 2", 5L)).thenReturn(false);
+        when(parcelRepository.save(any(Parcel.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        var newGeometry = geometry(0.005);
+        var result = service.handle(new UpdateParcelCommand(
+                5L, "Lote 2", 2L, PhenologicalStage.FLOWERING, "https://example.com/new.jpg", newGeometry));
+
+        assertThat(result.isSuccess()).isTrue();
+        var parcel = result.toOptional().orElseThrow();
+        assertThat(parcel.getName()).isEqualTo("Lote 2");
+        assertThat(parcel.getCropId()).isEqualTo(2L);
+        assertThat(parcel.getPhenologicalStage()).isEqualTo(PhenologicalStage.FLOWERING);
+        assertThat(parcel.getImage()).isEqualTo("https://example.com/new.jpg");
+        assertThat(parcel.getGeometry()).isEqualTo(newGeometry);
+    }
+
+    @Test
     void rejectsUpdateWhenParcelDoesNotExist() {
         when(parcelRepository.findById(5L)).thenReturn(Optional.empty());
 
