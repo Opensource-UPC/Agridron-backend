@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 import pe.com.agridron.field.application.commandservices.FarmCommandService;
 import pe.com.agridron.field.application.queryservices.FarmQueryService;
 import pe.com.agridron.field.domain.model.commands.AssignFarmSupervisorCommand;
+import pe.com.agridron.field.domain.model.commands.DeleteFarmCommand;
 import pe.com.agridron.field.domain.model.commands.RemoveFarmSupervisorCommand;
 import pe.com.agridron.field.domain.model.queries.GetFarmByIdQuery;
 import pe.com.agridron.field.domain.model.queries.GetFarmsByOwnerQuery;
@@ -230,5 +231,28 @@ public class FarmsController {
                 result,
                 FarmResourceFromEntityAssembler::toResourceFromEntity,
                 HttpStatus.OK);
+    }
+
+    /**
+     * Deletes a farm and every parcel it contains.
+     */
+    @DeleteMapping("/{farmId}")
+    @Operation(
+            summary = "Delete a farm",
+            description = "Deletes a farm together with its assigned supervisors and parcels. "
+                    + "The fumigation areas of those parcels are deleted as well.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "204", description = "Farm deleted"),
+            @ApiResponse(responseCode = "404", description = "Farm not found")
+    })
+    public ResponseEntity<?> deleteFarm(
+            @PathVariable
+            @Parameter(description = "Farm identifier", example = "1", required = true)
+            Long farmId) {
+        var result = farmCommandService.handle(new DeleteFarmCommand(farmId));
+        return ResponseEntityAssembler.toResponseEntityFromResult(
+                result,
+                deletedId -> null,
+                HttpStatus.NO_CONTENT);
     }
 }

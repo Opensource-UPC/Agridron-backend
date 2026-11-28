@@ -6,6 +6,7 @@ import pe.com.agridron.field.application.commandservices.ParcelCommandService;
 import pe.com.agridron.field.domain.model.aggregates.Parcel;
 import pe.com.agridron.field.domain.model.commands.ChangeParcelStatusCommand;
 import pe.com.agridron.field.domain.model.commands.CreateParcelCommand;
+import pe.com.agridron.field.domain.model.commands.DeleteParcelCommand;
 import pe.com.agridron.field.domain.model.commands.RedefineParcelGeometryCommand;
 import pe.com.agridron.field.domain.model.commands.UpdateParcelCommand;
 import pe.com.agridron.field.domain.model.valueobjects.ParcelStatus;
@@ -128,6 +129,22 @@ public class ParcelCommandServiceImpl implements ParcelCommandService {
             case INACTIVE -> parcel.deactivate();
         }
         return Result.success(parcelRepository.save(parcel));
+    }
+
+    @Override
+    public Result<Long, ApplicationError> handle(DeleteParcelCommand command) {
+        var parcel = parcelRepository.findById(command.parcelId()).orElse(null);
+        if (parcel == null) {
+            return Result.failure(notFound("Parcel", command.parcelId()));
+        }
+        if (parcelUsagePort.hasActiveMissions(parcel.getId())) {
+            return Result.failure(ApplicationError.invalidState(
+                    "Parcel",
+                    "Parcel %d has active missions and cannot be deleted".formatted(parcel.getId())));
+        }
+
+        parcelRepository.deleteById(parcel.getId());
+        return Result.success(parcel.getId());
     }
 
     private ApplicationError notFound(String resource, Long id) {

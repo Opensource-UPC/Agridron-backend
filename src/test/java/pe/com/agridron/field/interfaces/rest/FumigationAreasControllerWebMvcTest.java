@@ -12,6 +12,7 @@ import pe.com.agridron.field.application.queryservices.FumigationAreaQueryServic
 import pe.com.agridron.field.domain.TestGeometries;
 import pe.com.agridron.field.domain.model.aggregates.FumigationArea;
 import pe.com.agridron.field.domain.model.commands.DelimitFumigationAreaCommand;
+import pe.com.agridron.field.domain.model.commands.DeleteFumigationAreaCommand;
 import pe.com.agridron.field.domain.model.commands.RedefineFumigationAreaCommand;
 import pe.com.agridron.field.domain.model.queries.GetFumigationAreaByIdQuery;
 import pe.com.agridron.field.domain.model.queries.GetFumigationAreasByParcelQuery;
@@ -31,6 +32,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -256,6 +258,29 @@ class FumigationAreasControllerWebMvcTest {
                 .andExpect(jsonPath("$.code").value("INVALID_GEOMETRY"));
 
         verify(fumigationAreaCommandService, never()).handle(any(RedefineFumigationAreaCommand.class));
+    }
+
+    @Test
+    void deletesFumigationArea() throws Exception {
+        when(fumigationAreaCommandService.handle(any(DeleteFumigationAreaCommand.class)))
+                .thenReturn(Result.success(1L));
+
+        mockMvc.perform(delete("/api/v1/fumigation-areas/1")
+                        .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isNoContent());
+
+        verify(fumigationAreaCommandService).handle(new DeleteFumigationAreaCommand(1L));
+    }
+
+    @Test
+    void returnsNotFoundWhenDeletingUnknownArea() throws Exception {
+        when(fumigationAreaCommandService.handle(any(DeleteFumigationAreaCommand.class)))
+                .thenReturn(Result.failure(ApplicationError.notFound("Fumigation Area", "99")));
+
+        mockMvc.perform(delete("/api/v1/fumigation-areas/99")
+                        .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("FUMIGATION_AREA_NOT_FOUND"));
     }
 
     private static FumigationArea area(Long id) {

@@ -11,6 +11,7 @@ import pe.com.agridron.field.application.queryservices.FarmQueryService;
 import pe.com.agridron.field.domain.model.aggregates.Farm;
 import pe.com.agridron.field.domain.model.commands.AssignFarmSupervisorCommand;
 import pe.com.agridron.field.domain.model.commands.CreateFarmCommand;
+import pe.com.agridron.field.domain.model.commands.DeleteFarmCommand;
 import pe.com.agridron.field.domain.model.commands.RemoveFarmSupervisorCommand;
 import pe.com.agridron.field.domain.model.commands.UpdateFarmCommand;
 import pe.com.agridron.field.domain.model.queries.GetFarmByIdQuery;
@@ -276,6 +277,29 @@ class FarmsControllerWebMvcTest {
                 .andExpect(jsonPath("$.supervisorIds", hasSize(0)));
 
         verify(farmCommandService).handle(new RemoveFarmSupervisorCommand(1L, 20L));
+    }
+
+    @Test
+    void deletesFarm() throws Exception {
+        when(farmCommandService.handle(any(DeleteFarmCommand.class)))
+                .thenReturn(Result.success(1L));
+
+        mockMvc.perform(delete("/api/v1/farms/1")
+                        .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isNoContent());
+
+        verify(farmCommandService).handle(new DeleteFarmCommand(1L));
+    }
+
+    @Test
+    void returnsNotFoundWhenDeletingUnknownFarm() throws Exception {
+        when(farmCommandService.handle(any(DeleteFarmCommand.class)))
+                .thenReturn(Result.failure(ApplicationError.notFound("Farm", "99")));
+
+        mockMvc.perform(delete("/api/v1/farms/99")
+                        .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("FARM_NOT_FOUND"));
     }
 
     private static Farm farm(Long id, Set<Long> supervisorIds) {

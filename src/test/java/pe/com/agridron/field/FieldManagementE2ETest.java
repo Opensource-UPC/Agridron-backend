@@ -9,6 +9,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.transaction.annotation.Transactional;
+import jakarta.persistence.EntityManager;
 import pe.com.agridron.support.AbstractPostgisIntegrationTest;
 
 import java.nio.charset.StandardCharsets;
@@ -41,6 +42,9 @@ class FieldManagementE2ETest extends AbstractPostgisIntegrationTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private EntityManager entityManager;
 
     @Test
     void runsTheCompleteFieldManagementFlow() throws Exception {
@@ -418,6 +422,53 @@ class FieldManagementE2ETest extends AbstractPostgisIntegrationTest {
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+    }
+
+    @Test
+    void deletesFumigationAreasParcelsAndFarms() throws Exception {
+        long cropId = firstCropId();
+        var farmId = createFarm("Finca Delete E2E");
+        var parcelId = createParcel(
+                farmId, cropId, "Lote Delete E2E", polygonJson(-77.070, -12.070, 0.01));
+        var areaId = createArea(parcelId, polygonJson(-77.069, -12.069, 0.002));
+
+        mockMvc.perform(delete("/api/v1/fumigation-areas/{areaId}", areaId))
+                .andExpect(status().isNoContent());
+        mockMvc.perform(get("/api/v1/fumigation-areas/{areaId}", areaId)
+                        .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(delete("/api/v1/fumigation-areas/{areaId}", areaId))
+                .andExpect(status().isNotFound());
+
+        var cascadedAreaId = createArea(parcelId, polygonJson(-77.068, -12.068, 0.002));
+        mockMvc.perform(delete("/api/v1/parcels/{parcelId}", parcelId))
+                .andExpect(status().isNoContent());
+        flushAndClear();
+        mockMvc.perform(get("/api/v1/parcels/{parcelId}", parcelId)
+                        .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/v1/fumigation-areas/{areaId}", cascadedAreaId)
+                        .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isNotFound());
+
+        var cascadedParcelId = createParcel(
+                farmId, cropId, "Lote Cascada E2E", polygonJson(-77.067, -12.067, 0.01));
+        mockMvc.perform(delete("/api/v1/farms/{farmId}", farmId))
+                .andExpect(status().isNoContent());
+        flushAndClear();
+        mockMvc.perform(get("/api/v1/farms/{farmId}", farmId)
+                        .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/v1/parcels/{parcelId}", cascadedParcelId)
+                        .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(delete("/api/v1/farms/{farmId}", farmId))
+                .andExpect(status().isNotFound());
+    }
+
+    private void flushAndClear() {
+        entityManager.flush();
+        entityManager.clear();
     }
 
     private long firstCropId() throws Exception {

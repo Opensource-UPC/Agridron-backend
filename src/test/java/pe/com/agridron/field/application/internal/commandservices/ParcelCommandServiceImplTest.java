@@ -10,6 +10,7 @@ import pe.com.agridron.field.domain.model.aggregates.Farm;
 import pe.com.agridron.field.domain.model.aggregates.Parcel;
 import pe.com.agridron.field.domain.model.commands.ChangeParcelStatusCommand;
 import pe.com.agridron.field.domain.model.commands.CreateParcelCommand;
+import pe.com.agridron.field.domain.model.commands.DeleteParcelCommand;
 import pe.com.agridron.field.domain.model.commands.RedefineParcelGeometryCommand;
 import pe.com.agridron.field.domain.model.commands.UpdateParcelCommand;
 import pe.com.agridron.field.domain.model.valueobjects.FieldGeometry;
@@ -280,6 +281,41 @@ class ParcelCommandServiceImplTest {
 
         assertThat(result.isFailure()).isTrue();
         assertThat(errorCode(result)).isEqualTo("PARCEL_NOT_FOUND");
+    }
+
+    @Test
+    void deletesParcelWithoutActiveMissions() {
+        when(parcelRepository.findById(5L)).thenReturn(Optional.of(parcel(5L, ParcelStatus.ACTIVE)));
+        when(parcelUsagePort.hasActiveMissions(5L)).thenReturn(false);
+
+        var result = service.handle(new DeleteParcelCommand(5L));
+
+        assertThat(result.isSuccess()).isTrue();
+        assertThat(result.toOptional()).contains(5L);
+        verify(parcelRepository).deleteById(5L);
+    }
+
+    @Test
+    void rejectsDeleteWhenParcelDoesNotExist() {
+        when(parcelRepository.findById(5L)).thenReturn(Optional.empty());
+
+        var result = service.handle(new DeleteParcelCommand(5L));
+
+        assertThat(result.isFailure()).isTrue();
+        assertThat(result.fold(id -> null, ApplicationError::code)).isEqualTo("PARCEL_NOT_FOUND");
+        verify(parcelRepository, never()).deleteById(any());
+    }
+
+    @Test
+    void rejectsDeleteWhenParcelHasActiveMissions() {
+        when(parcelRepository.findById(5L)).thenReturn(Optional.of(parcel(5L, ParcelStatus.ACTIVE)));
+        when(parcelUsagePort.hasActiveMissions(5L)).thenReturn(true);
+
+        var result = service.handle(new DeleteParcelCommand(5L));
+
+        assertThat(result.isFailure()).isTrue();
+        assertThat(result.fold(id -> null, ApplicationError::code)).isEqualTo("PARCEL_INVALID_STATE");
+        verify(parcelRepository, never()).deleteById(any());
     }
 
     private void stubExistingFarm(Long farmId) {

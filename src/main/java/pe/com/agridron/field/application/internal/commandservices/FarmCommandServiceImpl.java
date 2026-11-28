@@ -6,9 +6,11 @@ import pe.com.agridron.field.application.commandservices.FarmCommandService;
 import pe.com.agridron.field.domain.model.aggregates.Farm;
 import pe.com.agridron.field.domain.model.commands.AssignFarmSupervisorCommand;
 import pe.com.agridron.field.domain.model.commands.CreateFarmCommand;
+import pe.com.agridron.field.domain.model.commands.DeleteFarmCommand;
 import pe.com.agridron.field.domain.model.commands.RemoveFarmSupervisorCommand;
 import pe.com.agridron.field.domain.model.commands.UpdateFarmCommand;
 import pe.com.agridron.field.domain.repositories.FarmRepository;
+import pe.com.agridron.field.domain.repositories.ParcelRepository;
 import pe.com.agridron.shared.application.result.ApplicationError;
 import pe.com.agridron.shared.application.result.Result;
 
@@ -20,9 +22,13 @@ import pe.com.agridron.shared.application.result.Result;
 public class FarmCommandServiceImpl implements FarmCommandService {
 
     private final FarmRepository farmRepository;
+    private final ParcelRepository parcelRepository;
 
-    public FarmCommandServiceImpl(FarmRepository farmRepository) {
+    public FarmCommandServiceImpl(
+            FarmRepository farmRepository,
+            ParcelRepository parcelRepository) {
         this.farmRepository = farmRepository;
+        this.parcelRepository = parcelRepository;
     }
 
     @Override
@@ -82,6 +88,17 @@ public class FarmCommandServiceImpl implements FarmCommandService {
 
         farm.removeSupervisor(command.supervisorId());
         return Result.success(farmRepository.save(farm));
+    }
+
+    @Override
+    public Result<Long, ApplicationError> handle(DeleteFarmCommand command) {
+        if (command.farmId() == null || farmRepository.findById(command.farmId()).isEmpty()) {
+            return Result.failure(notFound(command.farmId()));
+        }
+
+        parcelRepository.deleteByFarmId(command.farmId());
+        farmRepository.deleteById(command.farmId());
+        return Result.success(command.farmId());
     }
 
     private ApplicationError notFound(Long farmId) {

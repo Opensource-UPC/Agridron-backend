@@ -8,9 +8,11 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import pe.com.agridron.field.domain.model.aggregates.Farm;
 import pe.com.agridron.field.domain.model.commands.AssignFarmSupervisorCommand;
 import pe.com.agridron.field.domain.model.commands.CreateFarmCommand;
+import pe.com.agridron.field.domain.model.commands.DeleteFarmCommand;
 import pe.com.agridron.field.domain.model.commands.RemoveFarmSupervisorCommand;
 import pe.com.agridron.field.domain.model.commands.UpdateFarmCommand;
 import pe.com.agridron.field.domain.repositories.FarmRepository;
+import pe.com.agridron.field.domain.repositories.ParcelRepository;
 import pe.com.agridron.shared.application.result.ApplicationError;
 import pe.com.agridron.shared.application.result.Result;
 
@@ -28,6 +30,9 @@ class FarmCommandServiceImplTest {
 
     @Mock
     private FarmRepository farmRepository;
+
+    @Mock
+    private ParcelRepository parcelRepository;
 
     @InjectMocks
     private FarmCommandServiceImpl service;
@@ -146,6 +151,30 @@ class FarmCommandServiceImplTest {
         assertThat(result.isFailure()).isTrue();
         assertThat(resultErrorCode(result)).isEqualTo("FARM_NOT_FOUND");
         verify(farmRepository, never()).save(any(Farm.class));
+    }
+
+    @Test
+    void deletesFarmAndItsParcels() {
+        when(farmRepository.findById(7L)).thenReturn(Optional.of(farm(7L, Set.of())));
+
+        var result = service.handle(new DeleteFarmCommand(7L));
+
+        assertThat(result.isSuccess()).isTrue();
+        assertThat(result.toOptional().orElseThrow()).isEqualTo(7L);
+        verify(parcelRepository).deleteByFarmId(7L);
+        verify(farmRepository).deleteById(7L);
+    }
+
+    @Test
+    void rejectsDeleteWhenFarmDoesNotExist() {
+        when(farmRepository.findById(7L)).thenReturn(Optional.empty());
+
+        var result = service.handle(new DeleteFarmCommand(7L));
+
+        assertThat(result.isFailure()).isTrue();
+        assertThat(result.fold(id -> null, ApplicationError::code)).isEqualTo("FARM_NOT_FOUND");
+        verify(parcelRepository, never()).deleteByFarmId(any());
+        verify(farmRepository, never()).deleteById(any());
     }
 
     private Farm farm(Long id, Set<Long> supervisorIds) {
