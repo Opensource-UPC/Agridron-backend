@@ -13,6 +13,7 @@ import pe.com.agridron.field.domain.TestGeometries;
 import pe.com.agridron.field.domain.model.aggregates.Parcel;
 import pe.com.agridron.field.domain.model.commands.ChangeParcelStatusCommand;
 import pe.com.agridron.field.domain.model.commands.CreateParcelCommand;
+import pe.com.agridron.field.domain.model.commands.DeleteParcelCommand;
 import pe.com.agridron.field.domain.model.commands.RedefineParcelGeometryCommand;
 import pe.com.agridron.field.domain.model.commands.UpdateParcelCommand;
 import pe.com.agridron.field.domain.model.queries.GetParcelByIdQuery;
@@ -37,6 +38,7 @@ import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -330,6 +332,41 @@ class ParcelsControllerWebMvcTest {
                 .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
 
         verify(parcelCommandService, never()).handle(any(ChangeParcelStatusCommand.class));
+    }
+
+    @Test
+    void deletesParcel() throws Exception {
+        when(parcelCommandService.handle(any(DeleteParcelCommand.class)))
+                .thenReturn(Result.success(5L));
+
+        mockMvc.perform(delete("/api/v1/parcels/5")
+                        .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isNoContent());
+
+        verify(parcelCommandService).handle(new DeleteParcelCommand(5L));
+    }
+
+    @Test
+    void returnsNotFoundWhenDeletingUnknownParcel() throws Exception {
+        when(parcelCommandService.handle(any(DeleteParcelCommand.class)))
+                .thenReturn(Result.failure(ApplicationError.notFound("Parcel", "99")));
+
+        mockMvc.perform(delete("/api/v1/parcels/99")
+                        .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("PARCEL_NOT_FOUND"));
+    }
+
+    @Test
+    void returnsUnprocessableEntityWhenParcelHasActiveMissions() throws Exception {
+        when(parcelCommandService.handle(any(DeleteParcelCommand.class)))
+                .thenReturn(Result.failure(ApplicationError.invalidState(
+                        "Parcel", "Parcel 5 has active missions and cannot be deleted")));
+
+        mockMvc.perform(delete("/api/v1/parcels/5")
+                        .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.code").value("PARCEL_INVALID_STATE"));
     }
 
     private static Parcel parcel(Long id, ParcelStatus status) {

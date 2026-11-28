@@ -3,6 +3,7 @@ package pe.com.agridron.field.application.commandservices;
 import pe.com.agridron.field.domain.model.aggregates.Farm;
 import pe.com.agridron.field.domain.model.commands.AssignFarmSupervisorCommand;
 import pe.com.agridron.field.domain.model.commands.CreateFarmCommand;
+import pe.com.agridron.field.domain.model.commands.DeleteFarmCommand;
 import pe.com.agridron.field.domain.model.commands.RemoveFarmSupervisorCommand;
 import pe.com.agridron.field.domain.model.commands.UpdateFarmCommand;
 import pe.com.agridron.shared.application.result.ApplicationError;
@@ -44,4 +45,12 @@ public interface FarmCommandService {
      * @return the updated farm or a not-found error
      */
     Result<Farm, ApplicationError> handle(RemoveFarmSupervisorCommand command);
+
+    /**
+     * Deletes a farm together with its parcels.
+     *
+     * @param command the deletion command
+     * @return the deleted farm identifier or a not-found error
+     */
+    Result<Long, ApplicationError> handle(DeleteFarmCommand command);
 }

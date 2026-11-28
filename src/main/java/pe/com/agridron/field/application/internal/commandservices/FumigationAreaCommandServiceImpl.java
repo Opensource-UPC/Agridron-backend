@@ -6,6 +6,7 @@ import pe.com.agridron.field.application.commandservices.FumigationAreaCommandSe
 import pe.com.agridron.field.domain.exceptions.FumigationAreaOutsideParcelException;
 import pe.com.agridron.field.domain.model.aggregates.FumigationArea;
 import pe.com.agridron.field.domain.model.commands.DelimitFumigationAreaCommand;
+import pe.com.agridron.field.domain.model.commands.DeleteFumigationAreaCommand;
 import pe.com.agridron.field.domain.model.commands.RedefineFumigationAreaCommand;
 import pe.com.agridron.field.domain.repositories.FumigationAreaRepository;
 import pe.com.agridron.field.domain.repositories.ParcelRepository;
@@ -66,6 +67,17 @@ public class FumigationAreaCommandServiceImpl implements FumigationAreaCommandSe
         } catch (FumigationAreaOutsideParcelException ex) {
             return Result.failure(containmentViolation(ex));
         }
+    }
+
+    @Override
+    public Result<Long, ApplicationError> handle(DeleteFumigationAreaCommand command) {
+        if (command.fumigationAreaId() == null
+                || !fumigationAreaRepository.existsById(command.fumigationAreaId())) {
+            return Result.failure(notFound("Fumigation Area", command.fumigationAreaId()));
+        }
+
+        fumigationAreaRepository.deleteById(command.fumigationAreaId());
+        return Result.success(command.fumigationAreaId());
     }
 
     private ApplicationError containmentViolation(FumigationAreaOutsideParcelException ex) {

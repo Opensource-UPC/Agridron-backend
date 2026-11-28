@@ -72,6 +72,16 @@ public class ParcelRepositoryImpl implements ParcelRepository {
     }
 
     @Override
+    public void deleteById(Long id) {
+        parcelPersistenceRepository.deleteById(id);
+    }
+
+    @Override
+    public void deleteByFarmId(Long farmId) {
+        parcelPersistenceRepository.deleteByFarmId(farmId);
+    }
+
+    @Override
     public List<Parcel> findByFarmId(Long farmId) {
         return parcelPersistenceRepository.findAllByFarmIdOrderByNameAsc(farmId).stream()
                 .map(ParcelPersistenceAssembler::toDomainFromPersistence)

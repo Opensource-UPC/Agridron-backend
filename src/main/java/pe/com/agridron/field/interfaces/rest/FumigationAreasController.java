@@ -10,6 +10,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -20,6 +21,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import pe.com.agridron.field.application.commandservices.FumigationAreaCommandService;
 import pe.com.agridron.field.application.queryservices.FumigationAreaQueryService;
+import pe.com.agridron.field.domain.model.commands.DeleteFumigationAreaCommand;
 import pe.com.agridron.field.domain.model.commands.RedefineFumigationAreaCommand;
 import pe.com.agridron.field.domain.model.queries.GetFumigationAreaByIdQuery;
 import pe.com.agridron.field.domain.model.queries.GetFumigationAreasByParcelQuery;
@@ -179,5 +181,28 @@ public class FumigationAreasController {
                 result,
                 FumigationAreaResourceFromEntityAssembler::toResourceFromEntity,
                 HttpStatus.OK);
+    }
+
+    /**
+     * Deletes a fumigation area.
+     */
+    @DeleteMapping("/{fumigationAreaId}")
+    @Operation(
+            summary = "Delete a fumigation area",
+            description = "Deletes a delimited fumigation area.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "204", description = "Fumigation area deleted"),
+            @ApiResponse(responseCode = "404", description = "Fumigation area not found")
+    })
+    public ResponseEntity<?> deleteFumigationArea(
+            @PathVariable
+            @Parameter(description = "Fumigation area identifier", example = "1", required = true)
+            Long fumigationAreaId) {
+        var result = fumigationAreaCommandService.handle(
+                new DeleteFumigationAreaCommand(fumigationAreaId));
+        return ResponseEntityAssembler.toResponseEntityFromResult(
+                result,
+                deletedId -> null,
+                HttpStatus.NO_CONTENT);
     }
 }

@@ -9,6 +9,7 @@ import pe.com.agridron.field.domain.TestGeometries;
 import pe.com.agridron.field.domain.model.aggregates.FumigationArea;
 import pe.com.agridron.field.domain.model.aggregates.Parcel;
 import pe.com.agridron.field.domain.model.commands.DelimitFumigationAreaCommand;
+import pe.com.agridron.field.domain.model.commands.DeleteFumigationAreaCommand;
 import pe.com.agridron.field.domain.model.commands.RedefineFumigationAreaCommand;
 import pe.com.agridron.field.domain.model.valueobjects.FieldGeometry;
 import pe.com.agridron.field.domain.model.valueobjects.ParcelStatus;
@@ -123,6 +124,29 @@ class FumigationAreaCommandServiceImplTest {
         assertThat(result.isFailure()).isTrue();
         assertThat(errorCode(result)).isEqualTo("BUSINESS_RULE_VIOLATION");
         verify(fumigationAreaRepository, never()).save(any(FumigationArea.class));
+    }
+
+    @Test
+    void deletesExistingArea() {
+        when(fumigationAreaRepository.existsById(9L)).thenReturn(true);
+
+        var result = service.handle(new DeleteFumigationAreaCommand(9L));
+
+        assertThat(result.isSuccess()).isTrue();
+        assertThat(result.toOptional()).contains(9L);
+        verify(fumigationAreaRepository).deleteById(9L);
+    }
+
+    @Test
+    void rejectsDeleteWhenAreaDoesNotExist() {
+        when(fumigationAreaRepository.existsById(9L)).thenReturn(false);
+
+        var result = service.handle(new DeleteFumigationAreaCommand(9L));
+
+        assertThat(result.isFailure()).isTrue();
+        assertThat(result.fold(id -> null, ApplicationError::code))
+                .isEqualTo("FUMIGATION_AREA_NOT_FOUND");
+        verify(fumigationAreaRepository, never()).deleteById(any());
     }
 
     private Parcel parcel() {

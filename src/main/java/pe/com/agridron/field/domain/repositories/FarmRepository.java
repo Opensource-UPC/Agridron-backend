@@ -16,6 +16,8 @@ public interface FarmRepository {
 
     Optional<Farm> findById(Long id);
 
+    void deleteById(Long id);
+
     PageResult<Farm> findAllByOwnerId(Long ownerId, Pagination pagination, SortOrder sortOrder);
 
     boolean existsByOwnerIdAndName(Long ownerId, String name);

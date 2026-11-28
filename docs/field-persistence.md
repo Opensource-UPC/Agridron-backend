@@ -77,6 +77,19 @@ Catálogo de solo lectura: `crop.name` y `crop.variety` con `uk_crop_name_variet
 de `V205` incluye café, papa, arroz, maíz amarillo, uva, palta, cacao, caña de azúcar,
 espárrago, quinua y arándano.
 
+## Borrado y cascadas
+
+- `DELETE /api/v1/farms/{farmId}` elimina primero las parcelas de la finca
+  (`parcelRepository.deleteByFarmId`) y después la finca. `farm_supervisor` cae por
+  `ON DELETE CASCADE`.
+- Las áreas de fumigación no tienen FK directa con la finca; se eliminan cuando caen sus
+  parcelas gracias a `fk_fumigation_area_parcel_id ... ON DELETE CASCADE`.
+- `DELETE /api/v1/parcels/{parcelId}` elimina la parcela y deja que la FK en cascada borre sus
+  áreas. La parcela debe existir y no tener misiones activas (`ParcelUsagePort`).
+- `DELETE /api/v1/fumigation-areas/{id}` elimina solo el área.
+- Todos los borrados son físicos, se ejecutan en una única transacción y no publican eventos
+  de dominio.
+
 ## Adaptadores y eventos
 
 - Los agregados de dominio no tienen anotaciones JPA; los `*PersistenceAssembler` convierten
