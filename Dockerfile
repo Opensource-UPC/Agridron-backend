@@ -1,15 +1,16 @@
 # ---------------------------------------------------------------------------
 # Build stage
 # ---------------------------------------------------------------------------
-FROM eclipse-temurin:27-jdk AS build
+# Usa la imagen oficial de Maven con JDK 27 preinstalado para evitar descargar
+# el distribution del Maven wrapper (apache-maven-3.9.9-bin.zip) durante el build.
+FROM maven:3.10.2-eclipse-temurin-27 AS build
 WORKDIR /app
 
-COPY .mvn .mvn
-COPY mvnw pom.xml ./
-RUN chmod +x mvnw && ./mvnw -B -q dependency:go-offline
+COPY pom.xml ./
+RUN mvn -B -q dependency:go-offline
 
 COPY src ./src
-RUN ./mvnw -B -q clean package -DskipTests
+RUN mvn -B -q clean package -DskipTests
 
 # ---------------------------------------------------------------------------
 # Runtime stage
