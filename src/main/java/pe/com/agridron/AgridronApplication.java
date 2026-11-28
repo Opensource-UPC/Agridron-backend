@@ -13,3 +13,4 @@ public class AgridronApplication {
         SpringApplication.run(AgridronApplication.class, args);
     }
 }
+
