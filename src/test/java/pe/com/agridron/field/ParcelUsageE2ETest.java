@@ -32,7 +32,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * because the rule must be enforced at the application boundary.</p>
  */
 @SpringBootTest
-@AutoConfigureMockMvc
+@AutoConfigureMockMvc(addFilters = false)
 @Transactional
 class ParcelUsageE2ETest extends AbstractPostgisIntegrationTest {
 
