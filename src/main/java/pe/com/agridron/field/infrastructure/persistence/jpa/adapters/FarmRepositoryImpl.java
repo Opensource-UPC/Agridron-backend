@@ -72,6 +72,11 @@ public class FarmRepositoryImpl implements FarmRepository {
     }
 
     @Override
+    public void deleteById(Long id) {
+        farmPersistenceRepository.deleteById(id);
+    }
+
+    @Override
     public PageResult<Farm> findAllByOwnerId(
             Long ownerId,
             Pagination pagination,

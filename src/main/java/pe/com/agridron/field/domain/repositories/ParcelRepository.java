@@ -16,6 +16,10 @@ public interface ParcelRepository {
 
     Optional<Parcel> findById(Long id);
 
+    void deleteById(Long id);
+
+    void deleteByFarmId(Long farmId);
+
     List<Parcel> findByFarmId(Long farmId);
 
     PageResult<Parcel> search(ParcelSearchCriteria criteria);

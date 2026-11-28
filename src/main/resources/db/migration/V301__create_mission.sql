@@ -20,10 +20,9 @@ CREATE TABLE mission (
     ),
     CONSTRAINT ck_mission_area_positive CHECK (
         area_sprayed_hectares IS NULL OR area_sprayed_hectares > 0
-    ),
-    CONSTRAINT fk_mission_parcel_id  FOREIGN KEY (parcel_id)  REFERENCES parcel(id),
-    CONSTRAINT fk_mission_drone_id   FOREIGN KEY (drone_id)   REFERENCES drone(id),
-    CONSTRAINT fk_mission_nozzle_id  FOREIGN KEY (nozzle_id)  REFERENCES nozzle(id)
+    )
+    -- parcel_id, drone_id y nozzle_id son referencias entre bounded contexts:
+    -- se guardan como IDs opacos, sin FK física (ver backend-conventions.md §2).
 );
 
 CREATE INDEX idx_mission_parcel_id  ON mission (parcel_id);

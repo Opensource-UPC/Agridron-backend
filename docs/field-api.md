@@ -31,16 +31,19 @@ conserven `application/problem+json`; las respuestas exitosas se serializan como
 | `PUT` | `/api/v1/farms/{farmId}` | Actualizar finca | `200` |
 | `POST` | `/api/v1/farms/{farmId}/supervisors` | Asignar supervisor | `200` |
 | `DELETE` | `/api/v1/farms/{farmId}/supervisors/{supervisorId}` | Quitar supervisor | `200` |
+| `DELETE` | `/api/v1/farms/{farmId}` | Eliminar finca y sus parcelas | `204` |
 | `POST` | `/api/v1/parcels` | Crear parcela | `201` |
 | `GET` | `/api/v1/parcels` | Buscar parcelas | `200` |
 | `GET` | `/api/v1/parcels/{parcelId}` | Obtener parcela | `200` |
 | `PUT` | `/api/v1/parcels/{parcelId}` | Actualizar datos de parcela | `200` |
 | `PUT` | `/api/v1/parcels/{parcelId}/geometry` | Redefinir geometría | `200` |
 | `PATCH` | `/api/v1/parcels/{parcelId}/status` | Cambiar estado | `200` |
+| `DELETE` | `/api/v1/parcels/{parcelId}` | Eliminar parcela y sus áreas | `204` |
 | `POST` | `/api/v1/fumigation-areas` | Delimitar área de fumigación | `201` |
 | `GET` | `/api/v1/fumigation-areas?parcelId=` | Listar áreas de la parcela | `200` |
 | `GET` | `/api/v1/fumigation-areas/{fumigationAreaId}` | Obtener área | `200` |
 | `PUT` | `/api/v1/fumigation-areas/{fumigationAreaId}` | Redefinir área | `200` |
+| `DELETE` | `/api/v1/fumigation-areas/{fumigationAreaId}` | Eliminar área | `204` |
 | `GET` | `/api/v1/crops` | Listar catálogo de cultivos | `200` |
 | `GET` | `/api/v1/crops/{cropId}` | Obtener cultivo | `200` |
 
@@ -153,6 +156,16 @@ mismo supervisor no genera error ni duplica el ID. Responde `200`, `400` o `404`
 
 Quita el supervisor y devuelve la finca actualizada. También es idempotente. Responde
 `200` o `404` si la finca no existe.
+
+### `DELETE /api/v1/farms/{farmId}`
+
+Elimina la finca junto con sus supervisores y todas sus parcelas; las áreas de fumigación de
+esas parcelas también se eliminan en cascada. La operación es atómica y responde `204 No
+Content`. Si la finca no existe responde `404 FARM_NOT_FOUND`.
+
+> La eliminación es física y no se puede deshacer. Borrar la finca implica borrar sus
+> parcelas y áreas aunque tengan historial asociado en otros bounded contexts; los consumidores
+> deben tratar los IDs eliminados como inexistentes.
 
 ---
 
@@ -301,6 +314,13 @@ La desactivación se bloquea con `422 PARCEL_INVALID_STATE` cuando la parcela pa
 menos una misión activa. La activación siempre se permite. El estado de las misiones lo aporta
 `ParcelUsagePort`; ver [`ADR-010`](adrs/ADR-010-parcel-usage-port.md).
 
+### `DELETE /api/v1/parcels/{parcelId}`
+
+Elimina la parcela y, en cascada, sus áreas de fumigación. Responde `204 No Content` o `404
+PARCEL_NOT_FOUND`. Si la parcela participa en al menos una misión activa responde `422
+PARCEL_INVALID_STATE` y no elimina nada; la comprobación usa el mismo `ParcelUsagePort` que la
+desactivación.
+
 ---
 
 ## Áreas de fumigación
@@ -346,6 +366,11 @@ Devuelve el área o `404 FUMIGATION_AREA_NOT_FOUND`.
 
 El cuerpo es directamente el GeoJSON `Polygon`. Vuelve a validar la contención en la parcela.
 Responde `200`, `400`, `404` o `422`.
+
+### `DELETE /api/v1/fumigation-areas/{fumigationAreaId}`
+
+Elimina el área de fumigación. Responde `204 No Content` o `404
+FUMIGATION_AREA_NOT_FOUND`.
 
 ---
 
@@ -399,7 +424,7 @@ los `*_CONFLICT`, `/api/v1/errors/conflict`. El `code` siempre identifica el rec
 | `FUMIGATION_AREA_NOT_FOUND` | 404 | `/api/v1/errors/not-found` | Área de fumigación inexistente |
 | `FARM_CONFLICT` | 409 | `/api/v1/errors/conflict` | Nombre de finca duplicado para el dueño |
 | `PARCEL_CONFLICT` | 409 | `/api/v1/errors/conflict` | Nombre de parcela duplicado en la finca |
-| `PARCEL_INVALID_STATE` | 422 | `/api/v1/errors/business-rule-violation` | Desactivación de una parcela con misiones activas |
+| `PARCEL_INVALID_STATE` | 422 | `/api/v1/errors/business-rule-violation` | Desactivación o eliminación de una parcela con misiones activas |
 | `BUSINESS_RULE_VIOLATION` | 422 | `/api/v1/errors/business-rule-violation` | Área de fumigación fuera de la parcela |
 | `UNEXPECTED_ERROR` | 500 | `/api/v1/errors/unexpected-error` | Fallo no controlado (sin filtrar detalles internos) |
 
@@ -457,7 +482,9 @@ Accept-Language: es
 - **Sin IAM:** `ownerId` viaja en el body/query y no se valida contra usuarios reales.
   Tampoco se validan los `supervisorId`; ambos son IDs opacos hasta integrar IAM.
 - **Búsqueda global:** `GET /api/v1/parcels` sin `farmId` recorre todas las fincas.
-- **Sin borrado:** no se exponen endpoints `DELETE` de fincas, parcelas, áreas ni cultivos.
+- **Sin borrado de cultivos:** el catálogo de cultivos es de solo lectura y no expone
+  `DELETE`. Las fincas, parcelas y áreas de fumigación sí pueden eliminarse con las reglas de
+  cascada descritas arriba.
 - **Integración saliente in-process:** Field publica diez eventos de integración descritos en
   [`field-events.md`](field-events.md), con entrega *after-commit* y *at-most-once*. Todavía no
   hay outbox, reintentos ni consumidores reales.

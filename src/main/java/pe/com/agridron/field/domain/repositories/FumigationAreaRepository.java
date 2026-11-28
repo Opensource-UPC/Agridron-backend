@@ -16,6 +16,8 @@ public interface FumigationAreaRepository {
 
     Optional<FumigationArea> findById(Long id);
 
+    void deleteById(Long id);
+
     PageResult<FumigationArea> findByParcelId(
             Long parcelId, Pagination pagination, SortOrder sortOrder);
 

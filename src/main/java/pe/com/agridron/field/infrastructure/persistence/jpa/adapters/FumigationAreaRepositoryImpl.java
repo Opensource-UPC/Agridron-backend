@@ -68,6 +68,11 @@ public class FumigationAreaRepositoryImpl implements FumigationAreaRepository {
     }
 
     @Override
+    public void deleteById(Long id) {
+        fumigationAreaPersistenceRepository.deleteById(id);
+    }
+
+    @Override
     public PageResult<FumigationArea> findByParcelId(
             Long parcelId,
             Pagination pagination,

@@ -10,6 +10,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -22,6 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 import pe.com.agridron.field.application.commandservices.ParcelCommandService;
 import pe.com.agridron.field.application.queryservices.ParcelQueryService;
 import pe.com.agridron.field.domain.model.commands.ChangeParcelStatusCommand;
+import pe.com.agridron.field.domain.model.commands.DeleteParcelCommand;
 import pe.com.agridron.field.domain.model.commands.RedefineParcelGeometryCommand;
 import pe.com.agridron.field.domain.model.queries.GetParcelByIdQuery;
 import pe.com.agridron.field.domain.model.queries.ParcelSearchCriteria;
@@ -251,5 +253,29 @@ public class ParcelsController {
                 result,
                 ParcelResourceFromEntityAssembler::toResourceFromEntity,
                 HttpStatus.OK);
+    }
+
+    /**
+     * Deletes a parcel and its fumigation areas.
+     */
+    @DeleteMapping("/{parcelId}")
+    @Operation(
+            summary = "Delete a parcel",
+            description = "Deletes a parcel together with its fumigation areas. A parcel with "
+                    + "active missions cannot be deleted.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "204", description = "Parcel deleted"),
+            @ApiResponse(responseCode = "404", description = "Parcel not found"),
+            @ApiResponse(responseCode = "422", description = "The parcel has active missions")
+    })
+    public ResponseEntity<?> deleteParcel(
+            @PathVariable
+            @Parameter(description = "Parcel identifier", example = "1", required = true)
+            Long parcelId) {
+        var result = parcelCommandService.handle(new DeleteParcelCommand(parcelId));
+        return ResponseEntityAssembler.toResponseEntityFromResult(
+                result,
+                deletedId -> null,
+                HttpStatus.NO_CONTENT);
     }
 }

@@ -3,6 +3,7 @@ package pe.com.agridron.field.application.commandservices;
 import pe.com.agridron.field.domain.model.aggregates.Parcel;
 import pe.com.agridron.field.domain.model.commands.ChangeParcelStatusCommand;
 import pe.com.agridron.field.domain.model.commands.CreateParcelCommand;
+import pe.com.agridron.field.domain.model.commands.DeleteParcelCommand;
 import pe.com.agridron.field.domain.model.commands.RedefineParcelGeometryCommand;
 import pe.com.agridron.field.domain.model.commands.UpdateParcelCommand;
 import pe.com.agridron.shared.application.result.ApplicationError;
@@ -44,4 +45,13 @@ public interface ParcelCommandService {
      * @return the updated parcel or a not-found error
      */
     Result<Parcel, ApplicationError> handle(ChangeParcelStatusCommand command);
+
+    /**
+     * Deletes a parcel together with its fumigation areas.
+     *
+     * @param command the deletion command
+     * @return the deleted parcel identifier, a not-found error or an invalid-state error when
+     *         the parcel has active missions
+     */
+    Result<Long, ApplicationError> handle(DeleteParcelCommand command);
 }
