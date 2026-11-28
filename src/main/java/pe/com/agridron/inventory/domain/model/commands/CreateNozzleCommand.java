@@ -2,13 +2,13 @@
 package pe.com.agridron.inventory.domain.model.commands;
 
 /**
- * Comando para registrar un nuevo tipo de boquilla en el catálogo (DR-004).
+ * Command to register a new nozzle type in the catalog (DR-004).
  *
- * @param type         tipo de boquilla (por ejemplo, flat-fan o hollow-cone)
- * @param diameterMm   diámetro en milímetros
- * @param goodUnits    unidades iniciales en buen estado
- * @param wornUnits    unidades iniciales desgastadas
- * @param damagedUnits unidades iniciales dañadas
+ * @param type         nozzle type (for example, flat-fan or hollow-cone)
+ * @param diameterMm   diameter in millimeters
+ * @param goodUnits    initial units in good state
+ * @param wornUnits    initial worn units
+ * @param damagedUnits initial damaged units
  */
 public record CreateNozzleCommand(
         String type,

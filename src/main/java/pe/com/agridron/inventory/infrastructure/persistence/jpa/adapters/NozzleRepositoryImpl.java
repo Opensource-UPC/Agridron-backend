@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Adaptador JPA que implementa el puerto {@link NozzleRepository} del dominio.
+ * JPA adapter that implements the {@link NozzleRepository} domain port.
  */
 @Repository
 public class NozzleRepositoryImpl implements NozzleRepository {
@@ -26,8 +26,8 @@ public class NozzleRepositoryImpl implements NozzleRepository {
     }
 
     /**
-     * Si es nuevo, crea la fila. Si ya existe, carga la fila y le copia el estado del
-     * agregado (así se conservan created_at y version, y funciona el bloqueo optimista).
+     * If it is new, it creates the row. If it already exists, it loads the row and copies the
+     * state of the aggregate into it (this keeps created_at and version, and optimistic locking works).
      */
     @Override
     public Nozzle save(Nozzle nozzle) {
@@ -58,5 +58,10 @@ public class NozzleRepositoryImpl implements NozzleRepository {
     @Override
     public boolean existsById(Long id) {
         return nozzlePersistenceRepository.existsById(id);
+    }
+
+    @Override
+    public void deleteById(Long id) {
+        nozzlePersistenceRepository.deleteById(id);
     }
 }

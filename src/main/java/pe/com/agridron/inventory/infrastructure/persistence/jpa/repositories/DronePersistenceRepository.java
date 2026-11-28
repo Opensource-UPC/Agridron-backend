@@ -6,10 +6,12 @@ import org.springframework.stereotype.Repository;
 import pe.com.agridron.inventory.infrastructure.persistence.jpa.entities.DronePersistenceEntity;
 
 /**
- * Repositorio Spring Data de la tabla {@code drone}.
+ * Spring Data repository of the {@code drone} table.
  */
 @Repository
 public interface DronePersistenceRepository extends JpaRepository<DronePersistenceEntity, Long> {
 
     boolean existsBySerialNumber(String serialNumber);
+
+    boolean existsByNozzleId(Long nozzleId);
 }

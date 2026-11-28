@@ -6,7 +6,7 @@ import pe.com.agridron.inventory.interfaces.rest.resources.DroneResource;
 import java.time.LocalDate;
 
 /**
- * Convierte el agregado {@link Drone} en el JSON de salida.
+ * Converts the {@link Drone} aggregate into the output JSON.
  */
 public final class DroneResourceFromEntityAssembler {
 

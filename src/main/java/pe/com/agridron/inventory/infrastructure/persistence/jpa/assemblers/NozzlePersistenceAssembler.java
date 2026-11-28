@@ -6,7 +6,7 @@ import pe.com.agridron.inventory.domain.model.valueobjects.NozzleStock;
 import pe.com.agridron.inventory.infrastructure.persistence.jpa.entities.NozzlePersistenceEntity;
 
 /**
- * Convierte entre el agregado {@link Nozzle} y su fila JPA.
+ * Converts between the {@link Nozzle} aggregate and its JPA row.
  */
 public final class NozzlePersistenceAssembler {
 
@@ -40,10 +40,11 @@ public final class NozzlePersistenceAssembler {
     }
 
     /**
-     * Copia lo que puede cambiar (el stock) sobre una fila que ya existe.
+     * Copies what can change (type, diameter and stock) into a row that already exists.
      */
     public static void copyToPersistence(Nozzle nozzle, NozzlePersistenceEntity entity) {
         var stock = nozzle.getStock();
+        entity.updateDetails(nozzle.getType(), nozzle.getDiameterMm());
         entity.updateStock(stock.goodUnits(), stock.wornUnits(), stock.damagedUnits());
     }
 }

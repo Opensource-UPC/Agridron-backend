@@ -2,7 +2,7 @@ package pe.com.agridron.inventory.domain.model.queries;
 
 
 /**
- * Consulta para obtener todos los tipos de boquilla del catálogo.
+ * Query to get all the nozzle types of the catalog.
  */
 public record GetAllNozzlesQuery() {
 }

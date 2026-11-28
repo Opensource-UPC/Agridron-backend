@@ -7,7 +7,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 
 /**
- * Convierte el JSON de entrada en un {@link CreateDroneCommand}.
+ * Converts the input JSON into a {@link CreateDroneCommand}.
  */
 public final class CreateDroneCommandFromResourceAssembler {
 
@@ -27,7 +27,7 @@ public final class CreateDroneCommandFromResourceAssembler {
     }
 
     /**
-     * Texto vacío o {@code null} → sin fecha. Cualquier otro valor debe ser {@code yyyy-MM-dd}.
+     * Empty text or {@code null} -> no date. Any other value must be {@code yyyy-MM-dd}.
      */
     static LocalDate toOptionalDate(String value, String field) {
         if (value == null || value.isBlank()) {

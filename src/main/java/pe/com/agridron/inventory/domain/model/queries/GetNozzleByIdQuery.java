@@ -2,9 +2,9 @@ package pe.com.agridron.inventory.domain.model.queries;
 
 
 /**
- * Consulta para obtener una boquilla por su id.
+ * Query to get a nozzle by its id.
  *
- * @param nozzleId identificador, siempre positivo
+ * @param nozzleId identifier, always positive
  */
 public record GetNozzleByIdQuery(Long nozzleId) {
 

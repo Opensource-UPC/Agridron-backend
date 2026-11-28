@@ -14,10 +14,10 @@ import pe.com.agridron.shared.infrastructure.persistence.jpa.entities.AuditableA
 import java.time.LocalDate;
 
 /**
- * Fila de la tabla {@code drone}.
+ * Row of the {@code drone} table.
  *
- * <p>El value object {@code NozzleId} se guarda como la columna {@code nozzle_id}, y el enum
- * {@code DroneStatus} como texto.</p>
+ * <p>The {@code NozzleId} value object is saved as the {@code nozzle_id} column, and the
+ * {@code DroneStatus} enum as text.</p>
  */
 @Entity
 @Table(name = "drone")
@@ -64,7 +64,7 @@ public class DronePersistenceEntity extends AuditableAbstractPersistenceEntity {
     }
 
     /**
-     * Copia el estado actual del agregado. El número de serie no cambia nunca.
+     * Copies the current state of the aggregate. The serial number never changes.
      */
     public void update(String model, int batteryLevel, DroneStatus status, Long nozzleId,
                        Double tankCapacityLiters, int flightHours, LocalDate lastMaintenanceDate,

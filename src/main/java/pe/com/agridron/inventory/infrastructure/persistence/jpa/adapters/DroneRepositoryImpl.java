@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Adaptador JPA que implementa el puerto {@link DroneRepository} del dominio.
+ * JPA adapter that implements the {@link DroneRepository} domain port.
  */
 @Repository
 public class DroneRepositoryImpl implements DroneRepository {
@@ -25,8 +25,8 @@ public class DroneRepositoryImpl implements DroneRepository {
     }
 
     /**
-     * Si es nuevo, crea la fila. Si ya existe, carga la fila y le copia el estado del
-     * agregado (así se conservan created_at y version, y funciona el bloqueo optimista).
+     * If it is new, it creates the row. If it already exists, it loads the row and copies the
+     * state of the aggregate into it (this keeps created_at and version, and optimistic locking works).
      */
     @Override
     public Drone save(Drone drone) {
@@ -62,5 +62,15 @@ public class DroneRepositoryImpl implements DroneRepository {
     @Override
     public boolean existsBySerialNumber(String serialNumber) {
         return dronePersistenceRepository.existsBySerialNumber(serialNumber);
+    }
+
+    @Override
+    public boolean existsByNozzleId(Long nozzleId) {
+        return dronePersistenceRepository.existsByNozzleId(nozzleId);
+    }
+
+    @Override
+    public void deleteById(Long id) {
+        dronePersistenceRepository.deleteById(id);
     }
 }

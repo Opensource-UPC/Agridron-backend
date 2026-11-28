@@ -3,7 +3,7 @@ package pe.com.agridron.inventory.interfaces.rest.resources;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
- * JSON de salida de un dron. Tiene los mismos campos que usa el frontend.
+ * Output JSON of a drone. It has the same fields that the frontend uses.
  */
 @Schema(name = "DroneResponse", description = "Drone information")
 public record DroneResource(

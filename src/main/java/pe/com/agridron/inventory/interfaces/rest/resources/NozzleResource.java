@@ -4,7 +4,7 @@ package pe.com.agridron.inventory.interfaces.rest.resources;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
- * JSON de salida de una boquilla. Tiene los mismos campos que usa el frontend.
+ * Output JSON of a nozzle. It has the same fields that the frontend uses.
  */
 @Schema(name = "NozzleResponse", description = "Nozzle type and its warehouse stock")
 public record NozzleResource(

@@ -10,11 +10,11 @@ import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
 /**
- * JSON de entrada para registrar un dron.
+ * Input JSON to register a drone.
  *
- * <p>Ignora campos que el frontend envía pero que el servidor decide solo
- * ({@code id}, {@code status}, {@code flightHours}): un dron nuevo siempre queda disponible
- * y con 0 horas. Las fechas llegan como texto {@code yyyy-MM-dd} y pueden venir vacías.</p>
+ * <p>It ignores fields that the frontend sends but the server decides on its own
+ * ({@code id}, {@code status}, {@code flightHours}): a new drone always starts available
+ * and with 0 hours. Dates arrive as {@code yyyy-MM-dd} text and may be empty.</p>
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 @Schema(name = "CreateDroneRequest", description = "Data required to register a drone")

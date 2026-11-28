@@ -1,7 +1,7 @@
 package pe.com.agridron.inventory.domain.model.queries;
 
 /**
- * Consulta para obtener todos los drones de la flota.
+ * Query to get all the drones of the fleet.
  */
 public record GetAllDronesQuery() {
 }

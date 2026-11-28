@@ -1,15 +1,15 @@
 package pe.com.agridron.inventory.domain.model.valueobjects;
 
 /**
- * Stock en bodega de un tipo de boquilla, separado por estado de las unidades.
+ * Warehouse stock of a nozzle type, split by the state of the units.
  *
- * <p>Es inmutable: cada operación devuelve un nuevo {@code NozzleStock}. Ningún contador
- * puede quedar negativo. Se pueden instalar unidades buenas o desgastadas (primero las
- * buenas); las dañadas nunca se instalan.</p>
+ * <p>It is immutable: every operation returns a new {@code NozzleStock}. No counter can be
+ * negative. Good or worn units can be installed (good ones first). Damaged units are never
+ * installed.</p>
  *
- * @param goodUnits    unidades en buen estado
- * @param wornUnits    unidades desgastadas
- * @param damagedUnits unidades dañadas
+ * @param goodUnits    units in good state
+ * @param wornUnits    worn units
+ * @param damagedUnits damaged units
  */
 public record NozzleStock(int goodUnits, int wornUnits, int damagedUnits) {
 
@@ -20,28 +20,28 @@ public record NozzleStock(int goodUnits, int wornUnits, int damagedUnits) {
     }
 
     /**
-     * Stock vacío (0 unidades en todos los estados).
+     * Empty stock (0 units in every state).
      */
     public static NozzleStock empty() {
         return new NozzleStock(0, 0, 0);
     }
 
     /**
-     * Total de unidades en bodega, sin importar su estado.
+     * Total units in the warehouse, regardless of their state.
      */
     public int total() {
         return goodUnits + wornUnits + damagedUnits;
     }
 
     /**
-     * Unidades que se pueden instalar en un dron (buenas + desgastadas).
+     * Units that can be installed in a drone (good + worn).
      */
     public int installableUnits() {
         return goodUnits + wornUnits;
     }
 
     /**
-     * Indica si hay al menos una unidad que se pueda instalar.
+     * Indicates whether there is at least one unit that can be installed.
      */
     public boolean hasInstallableUnits() {
         return installableUnits() > 0;
@@ -65,7 +65,7 @@ public record NozzleStock(int goodUnits, int wornUnits, int damagedUnits) {
     }
 
     /**
-     * Pasa unidades buenas a dañadas.
+     * Moves good units to damaged.
      */
     public NozzleStock markAsDamaged(int units) {
         requirePositive(units);
@@ -74,8 +74,8 @@ public record NozzleStock(int goodUnits, int wornUnits, int damagedUnits) {
     }
 
     /**
-     * Retira una unidad de bodega para instalarla en un dron: una buena si hay;
-     * si no, una desgastada.
+     * Takes one unit from the warehouse to install it in a drone: a good one if there is any,
+     * otherwise a worn one.
      */
     public NozzleStock takeOne() {
         if (goodUnits > 0) {
@@ -85,6 +85,24 @@ public record NozzleStock(int goodUnits, int wornUnits, int damagedUnits) {
             return new NozzleStock(goodUnits, wornUnits - 1, damagedUnits);
         }
         throw new IllegalStateException("Nozzle has no installable units");
+    }
+
+    /**
+     * Adds one unit returned to the warehouse in the given state.
+     *
+     * @throws IllegalArgumentException if the state is {@code null}
+     */
+    public NozzleStock returnOne(NozzleUnitState state) {
+        if (state == null) {
+            throw new IllegalArgumentException("state is required");
+        }
+        if (state == NozzleUnitState.GOOD) {
+            return new NozzleStock(goodUnits + 1, wornUnits, damagedUnits);
+        }
+        if (state == NozzleUnitState.WORN) {
+            return new NozzleStock(goodUnits, wornUnits + 1, damagedUnits);
+        }
+        return new NozzleStock(goodUnits, wornUnits, damagedUnits + 1);
     }
 
     private static void requirePositive(int units) {

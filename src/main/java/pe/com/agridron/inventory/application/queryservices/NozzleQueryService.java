@@ -13,7 +13,7 @@ import java.util.List;
  */
 public interface NozzleQueryService {
 
-    /** Devuelve la boquilla, o {@code NOZZLE_NOT_FOUND} si no existe. */
+    /** Returns the nozzle, or {@code NOZZLE_NOT_FOUND} if it does not exist. */
     Result<Nozzle, ApplicationError> handle(GetNozzleByIdQuery query);
 
     List<Nozzle> handle(GetAllNozzlesQuery query);

@@ -7,10 +7,10 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Puerto de repositorio del agregado {@link Nozzle}.
+ * Repository port of the {@link Nozzle} aggregate.
  *
- * <p>Es una interfaz del dominio: no sabe nada de JPA. La implementa un adaptador en
- * {@code infrastructure/persistence/jpa/adapters}.</p>
+ * <p>It is a domain interface: it knows nothing about JPA. An adapter in
+ * {@code infrastructure/persistence/jpa/adapters} implements it.</p>
  */
 public interface NozzleRepository {
 
@@ -21,4 +21,6 @@ public interface NozzleRepository {
     List<Nozzle> findAll();
 
     boolean existsById(Long id);
+
+    void deleteById(Long id);
 }

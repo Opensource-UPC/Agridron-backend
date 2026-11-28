@@ -13,7 +13,7 @@ import java.util.List;
  */
 public interface DroneQueryService {
 
-    /** Devuelve el dron, o {@code DRONE_NOT_FOUND} si no existe. */
+    /** Returns the drone, or {@code DRONE_NOT_FOUND} if it does not exist. */
     Result<Drone, ApplicationError> handle(GetDroneByIdQuery query);
 
     List<Drone> handle(GetAllDronesQuery query);

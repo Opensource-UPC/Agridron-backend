@@ -1,9 +1,9 @@
 package pe.com.agridron.inventory.domain.model.queries;
 
 /**
- * Consulta para obtener un dron por su id.
+ * Query to get a drone by its id.
  *
- * @param droneId identificador, siempre positivo
+ * @param droneId identifier, always positive
  */
 public record GetDroneByIdQuery(Long droneId) {
 

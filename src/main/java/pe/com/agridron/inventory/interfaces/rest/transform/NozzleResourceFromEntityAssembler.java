@@ -4,7 +4,7 @@ import pe.com.agridron.inventory.domain.model.aggregates.Nozzle;
 import pe.com.agridron.inventory.interfaces.rest.resources.NozzleResource;
 
 /**
- * Convierte el agregado {@link Nozzle} en el JSON de salida (el stock va en tres campos).
+ * Converts the {@link Nozzle} aggregate into the output JSON (the stock goes in three fields).
  */
 public final class NozzleResourceFromEntityAssembler {
 

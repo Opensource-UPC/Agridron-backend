@@ -2,11 +2,11 @@ package pe.com.agridron.inventory.domain.model.valueobjects;
 
 
 /**
- * Estado operativo de un dron.
+ * Operational status of a drone.
  *
- * <p>En la API se exponen en minúsculas con guiones ({@code available}, {@code in-flight},
- * {@code maintenance}, {@code out-of-service}), como los usa el frontend; esa conversión se
- * hace en la capa interfaces, no aquí.</p>
+ * <p>The API exposes them in lowercase with hyphens ({@code available}, {@code in-flight},
+ * {@code maintenance}, {@code out-of-service}), as the frontend uses them. That conversion
+ * is done in the interfaces layer, not here.</p>
  */
 public enum DroneStatus {
     AVAILABLE,

@@ -14,7 +14,7 @@ import pe.com.agridron.shared.application.result.Result;
 import java.util.List;
 
 /**
- * Implementación de las consultas de drones.
+ * Implementation of the queries for drones.
  */
 @Service
 @Transactional(readOnly = true)

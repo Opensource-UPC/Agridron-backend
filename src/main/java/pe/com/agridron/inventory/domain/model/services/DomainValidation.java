@@ -2,12 +2,14 @@
 
 package pe.com.agridron.inventory.domain.model.services;
 
+import java.time.LocalDate;
+
 /**
- * Validaciones pequeñas que comparten los agregados de Inventory & Resource Management.
+ * Small validations shared by the aggregates of Inventory & Resource Management.
  *
- * <p>Es la última barrera del dominio: si algo llega inválido hasta aquí, se lanza una
- * excepción. Las reglas de negocio se revisan antes en los command services y se devuelven
- * como {@code Result.failure(...)}.</p>
+ * <p>It is the last barrier of the domain: if something invalid reaches this point, an
+ * exception is thrown. Business rules are checked before in the command services and are
+ * returned as {@code Result.failure(...)}.</p>
  */
 public final class DomainValidation {
 
@@ -15,7 +17,7 @@ public final class DomainValidation {
     }
 
     /**
-     * Valida un texto obligatorio y lo devuelve sin espacios al inicio ni al final.
+     * Validates a required text and returns it without leading or trailing spaces.
      */
     public static String requireText(String value, String field, int maxLength) {
         if (value == null || value.isBlank()) {
@@ -30,7 +32,7 @@ public final class DomainValidation {
     }
 
     /**
-     * Valida un identificador obligatorio y positivo.
+     * Validates a required and positive identifier.
      */
     public static Long requirePositive(Long value, String field) {
         if (value == null || value <= 0) {
@@ -40,7 +42,7 @@ public final class DomainValidation {
     }
 
     /**
-     * Valida un decimal obligatorio y positivo (litros, milímetros, etc.).
+     * Validates a required and positive decimal (liters, millimeters, etc.).
      */
     public static Double requirePositive(Double value, String field) {
         if (value == null || value <= 0) {
@@ -50,7 +52,27 @@ public final class DomainValidation {
     }
 
     /**
-     * Valida un entero que no puede ser negativo.
+     * Validates a required decimal that cannot be negative (stock in liters, etc.).
+     */
+    public static Double requireNonNegative(Double value, String field) {
+        if (value == null || value < 0) {
+            throw new IllegalArgumentException("%s must not be negative".formatted(field));
+        }
+        return value;
+    }
+
+    /**
+     * Validates a required date.
+     */
+    public static LocalDate requireDate(LocalDate value, String field) {
+        if (value == null) {
+            throw new IllegalArgumentException("%s is required".formatted(field));
+        }
+        return value;
+    }
+
+    /**
+     * Validates an integer that cannot be negative.
      */
     public static int requireNonNegative(int value, String field) {
         if (value < 0) {
@@ -60,7 +82,7 @@ public final class DomainValidation {
     }
 
     /**
-     * Valida un entero dentro de un rango cerrado [min, max].
+     * Validates an integer inside a closed range [min, max].
      */
     public static int requireBetween(int value, int min, int max, String field) {
         if (value < min || value > max) {
@@ -71,7 +93,7 @@ public final class DomainValidation {
     }
 
     /**
-     * Devuelve el texto sin espacios o {@code null} si viene vacío (para campos opcionales).
+     * Returns the text without spaces, or {@code null} if it is empty (for optional fields).
      */
     public static String optionalText(String value, int maxLength, String field) {
         if (value == null || value.isBlank()) {

@@ -5,7 +5,7 @@ import pe.com.agridron.inventory.domain.model.commands.CreateNozzleCommand;
 import pe.com.agridron.inventory.interfaces.rest.resources.CreateNozzleResource;
 
 /**
- * Convierte el JSON de entrada en un {@link CreateNozzleCommand}.
+ * Converts the input JSON into a {@link CreateNozzleCommand}.
  */
 public final class CreateNozzleCommandFromResourceAssembler {
 

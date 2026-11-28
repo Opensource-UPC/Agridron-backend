@@ -9,9 +9,9 @@ import lombok.NoArgsConstructor;
 import pe.com.agridron.shared.infrastructure.persistence.jpa.entities.AuditableAbstractPersistenceEntity;
 
 /**
- * Fila de la tabla {@code nozzle}.
+ * Row of the {@code nozzle} table.
  *
- * <p>El value object {@code NozzleStock} se guarda como tres columnas de esta misma tabla
+ * <p>The {@code NozzleStock} value object is saved as three columns of this same table
  * ({@code good_units}, {@code worn_units}, {@code damaged_units}).</p>
  */
 @Entity
@@ -40,6 +40,14 @@ public class NozzlePersistenceEntity extends AuditableAbstractPersistenceEntity 
         this.type = type;
         this.diameterMm = diameterMm;
         updateStock(goodUnits, wornUnits, damagedUnits);
+    }
+
+    /**
+     * Copies the current type and diameter of the aggregate.
+     */
+    public void updateDetails(String type, Double diameterMm) {
+        this.type = type;
+        this.diameterMm = diameterMm;
     }
 
     public void updateStock(int goodUnits, int wornUnits, int damagedUnits) {

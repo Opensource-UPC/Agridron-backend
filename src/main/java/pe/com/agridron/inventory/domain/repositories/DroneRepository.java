@@ -7,10 +7,10 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Puerto de repositorio del agregado {@link Drone}.
+ * Repository port of the {@link Drone} aggregate.
  *
- * <p>Es una interfaz del dominio: no sabe nada de JPA. La implementa un adaptador en
- * {@code infrastructure/persistence/jpa/adapters}.</p>
+ * <p>It is a domain interface: it knows nothing about JPA. An adapter in
+ * {@code infrastructure/persistence/jpa/adapters} implements it.</p>
  */
 public interface DroneRepository {
 
@@ -23,4 +23,8 @@ public interface DroneRepository {
     boolean existsById(Long id);
 
     boolean existsBySerialNumber(String serialNumber);
+
+    boolean existsByNozzleId(Long nozzleId);
+
+    void deleteById(Long id);
 }

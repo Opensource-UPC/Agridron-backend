@@ -7,7 +7,7 @@ import org.springframework.stereotype.Repository;
 import pe.com.agridron.inventory.infrastructure.persistence.jpa.entities.NozzlePersistenceEntity;
 
 /**
- * Repositorio Spring Data de la tabla {@code nozzle}.
+ * Spring Data repository of the {@code nozzle} table.
  */
 @Repository
 public interface NozzlePersistenceRepository extends JpaRepository<NozzlePersistenceEntity, Long> {

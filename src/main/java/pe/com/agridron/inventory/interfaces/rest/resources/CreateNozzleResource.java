@@ -9,7 +9,7 @@ import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 
 /**
- * JSON de entrada para registrar un tipo de boquilla con su stock inicial.
+ * Input JSON to register a nozzle type with its initial stock.
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 @Schema(name = "CreateNozzleRequest", description = "Data required to register a nozzle type")

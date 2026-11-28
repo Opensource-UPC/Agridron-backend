@@ -6,7 +6,7 @@ import pe.com.agridron.inventory.domain.model.valueobjects.NozzleId;
 import pe.com.agridron.inventory.infrastructure.persistence.jpa.entities.DronePersistenceEntity;
 
 /**
- * Convierte entre el agregado {@link Drone} y su fila JPA.
+ * Converts between the {@link Drone} aggregate and its JPA row.
  */
 public final class DronePersistenceAssembler {
 
@@ -51,7 +51,7 @@ public final class DronePersistenceAssembler {
     }
 
     /**
-     * Copia el estado del agregado sobre una fila que ya existe.
+     * Copies the state of the aggregate into a row that already exists.
      */
     public static void copyToPersistence(Drone drone, DronePersistenceEntity entity) {
         entity.update(

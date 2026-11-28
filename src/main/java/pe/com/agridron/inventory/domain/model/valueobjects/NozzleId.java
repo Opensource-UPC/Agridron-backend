@@ -3,11 +3,11 @@
 package pe.com.agridron.inventory.domain.model.valueobjects;
 
 /**
- * Referencia a la boquilla instalada en un dron.
+ * Reference to the nozzle installed in a drone.
  *
- * <p>El dron no guarda la boquilla completa (es otro agregado), solo su identificador.</p>
+ * <p>The drone does not keep the whole nozzle (it is another aggregate), only its identifier.</p>
  *
- * @param id identificador de la boquilla, siempre positivo
+ * @param id nozzle identifier, always positive
  */
 public record NozzleId(Long id) {
 

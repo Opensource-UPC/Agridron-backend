@@ -6,8 +6,8 @@ import pe.com.agridron.inventory.domain.model.valueobjects.DroneStatus;
 import java.util.Locale;
 
 /**
- * Convierte {@link DroneStatus} al formato del frontend y viceversa:
- * {@code AVAILABLE} ↔ {@code available}, {@code IN_FLIGHT} ↔ {@code in-flight}, etc.
+ * Converts {@link DroneStatus} to the frontend format and back:
+ * {@code AVAILABLE} <-> {@code available}, {@code IN_FLIGHT} <-> {@code in-flight}, etc.
  */
 public final class DroneStatusResourceAssembler {
 
@@ -19,9 +19,9 @@ public final class DroneStatusResourceAssembler {
     }
 
     /**
-     * Acepta {@code in-flight}, {@code IN_FLIGHT} o {@code In-Flight}.
+     * Accepts {@code in-flight}, {@code IN_FLIGHT} or {@code In-Flight}.
      *
-     * @throws IllegalArgumentException si el estado no existe
+     * @throws IllegalArgumentException if the status does not exist
      */
     public static DroneStatus toStatusFromResource(String value) {
         if (value == null || value.isBlank()) {
